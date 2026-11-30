@@ -1,6 +1,6 @@
-#/bin/bash
+#!/bin/bash
 
-ami-id="ami-0055977a6e828a4f4"
+ami_id="ami-0055977a6e828a4f4"
 instance_type="t3.micro"
 domain_name="dows92s.store"
 hosted_zone_id="Z02369133QNEU7646DA88"
