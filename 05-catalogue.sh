@@ -62,7 +62,7 @@ validate $? "unzipping catalogue"
 npm install &>> $logs_file
 validate $? "installing dependencies"
 
-sed -i "s/domain_name/$domain_name" catalogue.service
+sed -i "s/DOMAIN_NAME/$domain_name" catalogue.service
 cp catalogue.service /etc/systemd/system/catalogue.service
 
 systemctl daemon-reload &>> $logs_file
