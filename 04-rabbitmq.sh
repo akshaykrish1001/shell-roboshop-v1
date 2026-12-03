@@ -1,9 +1,8 @@
 #!/bin/bash
 
 user_id=$(id -u)
-logs_folder="/var/log/mongodb"
+logs_folder="/var/log/roboshop"
 logs_file="${logs_folder}/${0}.log"
-
 R="\e[31m"
 G="\e[32m"
 Y="\e[33m"
@@ -17,33 +16,40 @@ fi
 mkdir -p $logs_folder
 
 timestamp(){
-    date "+ %F %T"
+    date "+%F %T" 
 }
-
-echo "Script started execution at $(date +"%F %T")" &>> $logs_file
 
 validate(){
     if [ $1 -ne 0 ]; then
-        echo -e "$(timestamp) [error]${2}..${R}FAILED${N}" | tee -a $logs_file
+        echo -e "$(timestamp) [ERROR] ${2}..${R}FAILED${N}" | tee -a $logs_file
         exit 1
     else
-        echo -e "$(timestamp) [INFO]${2}..${G}SUCCESS${N}" | tee -a $logs_file
+        echo -e "$(timestamp) [INFO] ${2}..${G}SUCCESS${N}" | tee -a $logs_file
     fi
 }
 
-cp rabbitmq.repo /etc/yum.repos.d/rabbitmq.repo
+echo "$(timestamp) [INFO] ==== Script started Execution =====" | tee -a $logs_file
 
-dnf install erlang rabbitmq-server -y &>>$logs_file
-validate $? "installing rabbitmq"
+cp rabbitmq.repo /etc/yum.repos.d/rabbitmq.repo
+validate $? "Adding RabbitMQ repo"
+
+dnf install erlang rabbitmq-server -y &>> $logs_file
+validate $? "Installing RabbitMQ server"
 
 systemctl enable rabbitmq-server &>> $logs_file
-systemctl start rabbitmq-server
-validate $? "enable and start"
+systemctl start rabbitmq-server &>> $logs_file
+validate $? "Starting and Enabling RabbitMQ Server"
 
-rabbitmqctl add_user roboshop roboshop123 &>> $logs_file
-validate $? "user"
+rabbitmqctl list_users | grep -qw "roboshop"
+if [ $? -ne 0 ]; then
+    rabbitmqctl add_user roboshop roboshop123 &>> $logs_file
+    validate $? "Creating RabbitMQ user for Roboshop"    
+else
+    echo -e "$(timestamp) [INFO] RabbitMQ user already exist...${Y}SKIPPING${N}" 
+fi
 
-rabbitmqctl set_permissions -p / roboshop ".*" ".*" ".*"
-validate $? "set permissions"
+rabbitmqctl set_permissions -p / roboshop ".*" ".*" ".*" &>> $logs_file
+validate $? "Setting permissions for RabbitMQ user for Roboshop"
 
-
+echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
+echo "$(timestamp) [INFO] ==== Script completed Execution =====" | tee -a $logs_file
