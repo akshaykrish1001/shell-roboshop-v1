@@ -57,7 +57,7 @@ curl -L -o /tmp/catalogue.zip https://raw.githubusercontent.com/daws-92s/robosho
 validate $? "downloading catalogue"
 
 cd /app
-unzip /tmp/catalogue.zip &>> $logs_file
+unzip -o /tmp/catalogue.zip &>> $logs_file
 validate $? "unzipping catalogue"
 
 npm install &>> $logs_file
@@ -76,6 +76,8 @@ validate $? "adding mongo repo"
 
 dnf install mongodb-mongosh -y
 validate $? "installing mongodb client"
+
+
 
 
 
