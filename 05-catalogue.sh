@@ -3,6 +3,7 @@
 user_id=$(id -u)
 logs_folder="/var/log/roboshop"
 logs_file="${logs_folder}/${0}.log"
+domain_name="dows92s.store"
 
 R="\e[31m"
 G="\e[32m"
@@ -47,4 +48,30 @@ if [ $? -ne 0 ]; then
 else
     echo -e "$(timestamp) [INFO] System user roboshop already exist...${Y}SKIPPING${N}"
 fi
+
+mkdir -p /app
+validate $? "creating app directory"
+
+curl -L -o /tmp/catalogue.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/catalogue-v4.zip
+validate $? "downloading catalogue"
+
+cd /app
+unzip /tmp/catalogue.zip &>> $logs_file
+validate $? "unzipping catalogue"
+
+npm install &>> $logs_file
+validate $? "installing dependencies"
+
+sed -i "s/domain_name/$domain_name" catalogue.service
+cp catalogue.service /etc/systemd/system/catalogue.service
+
+systemctl daemon-reload &>> $logs_file
+systemctl enable catalogue &>> $logs_file
+systemctl start catalogue &>> $logs_filex
+validate  "starting and enabling catalogue"
+
+
+
+
+
 
