@@ -3,7 +3,7 @@
 ami_id="ami-0055977a6e828a4f4"
 instance_type="t3.micro"
 domain_name="dows92s.store"
-hosted_zone_id="Z01595761DU8O4AX48D6A"
+hosted_zone_id="Z02369133QNEU7646DA88"
 
 for instance in $@
 do
