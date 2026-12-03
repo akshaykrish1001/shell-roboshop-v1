@@ -71,7 +71,7 @@ cp "$scripts_dir/catalogue.service" /etc/systemd/system/catalogue.service
 
 systemctl daemon-reload &>> $logs_file
 systemctl enable catalogue &>> $logs_file
-systemctl start catalogue &>> $logs_filex
+systemctl start catalogue &>> $logs_file
 validate $? "starting and enabling catalogue"
 
 cp "$scripts_dir/mongo.repo" /etc/yum.repos.d/mongo.repo
