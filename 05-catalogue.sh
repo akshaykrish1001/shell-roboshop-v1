@@ -4,6 +4,7 @@ user_id=$(id -u)
 logs_folder="/var/log/roboshop"
 logs_file="${logs_folder}/${0}.log"
 domain_name="dows92s.store"
+scripts_dir=$(dirname "$(realpath "$0")")
 
 R="\e[31m"
 G="\e[32m"
@@ -62,13 +63,20 @@ validate $? "unzipping catalogue"
 npm install &>> $logs_file
 validate $? "installing dependencies"
 
-sed -i "s/DOMAIN_NAME/$domain_name" catalogue.service
-cp catalogue.service /etc/systemd/system/catalogue.service
+sed -i "s/DOMAIN_NAME/$domain_name/g" "$scripts_dir/catalogue.service"
+cp "$scripts_dir/catalogue.service" /etc/systemd/system/catalogue.service
 
 systemctl daemon-reload &>> $logs_file
 systemctl enable catalogue &>> $logs_file
 systemctl start catalogue &>> $logs_filex
-validate  "starting and enabling catalogue"
+validate $? "starting and enabling catalogue"
+
+cp "$scripts_dir/mongo.repo" /etc/yum.repos.d/mongo.repo
+validate $? "adding mongo repo"
+
+dnf install mongodb-mongosh -y
+validate $? "installing mongodb client"
+
 
 
 
